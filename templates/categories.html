@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Receipt Categories</h2>
+<a href="{{ url_for('new_category') }}" class="btn btn-primary mb-3">New Category</a>
+
+<div class="row">
+    {% for category in categories %}
+    <div class="col-md-4 mb-3">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">{{ category.name }}</h5>
+                <p class="card-text">{{ category.fields|length }} fields</p>
+                <a href="{{ url_for('category_fields', category_id=category.id) }}" class="btn btn-primary btn-sm">Manage Fields</a>
+                <a href="{{ url_for('new_receipt_form', category_id=category.id) }}" class="btn btn-success btn-sm">New Receipt</a>
+                <a href="{{ url_for('edit_category', category_id=category.id) }}" class="btn btn-outline-secondary btn-sm">Edit</a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

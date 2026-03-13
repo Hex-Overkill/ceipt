@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Fields for: {{ category.name }}</h2>
+    <div>
+        <a href="{{ url_for('new_receipt_form', category_id=category.id) }}" class="btn btn-success">New Receipt</a>
+        <a href="{{ url_for('categories') }}" class="btn btn-secondary">Back to Categories</a>
+    </div>
+</div>
+
+<h4>Add New Field</h4>
+<form method="POST" action="{{ url_for('new_field', category_id=category.id) }}" class="mb-4 p-3 border rounded">
+    <div class="row">
+        <div class="col-md-4">
+            <input type="text" class="form-control" name="name" placeholder="Field name" required>
+        </div>
+        <div class="col-md-3">
+            <select class="form-select" name="field_type">
+                <option value="text">Text</option>
+                <option value="number">Number</option>
+                <option value="date">Date</option>
+                <option value="textarea">Textarea</option>
+                <option value="file">File</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="required" id="required">
+                <label class="form-check-label" for="required">Required</label>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <button type="submit" class="btn btn-primary w-100">Add Field</button>
+        </div>
+    </div>
+</form>
+
+<h4>Current Fields</h4>
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Required</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for field in fields %}
+        <tr>
+            <td>{{ field.name }}</td>
+            <td>{{ field.field_type }}</td>
+            <td>{{ 'Yes' if field.required else 'No' }}</td>
+            <td>
+                <!-- Delete Field Form -->
+                <form method="POST" action="{{ url_for('delete_field', field_id=field.id) }}" style="display:inline;">
+                    <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Delete this field?')">Delete</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

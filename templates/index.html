@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>Recent Receipts</h2>
+            <a href="{{ url_for('all_receipts') }}" class="btn btn-outline-primary">View All</a>
+        </div>
+        
+        {% if receipts %}
+            <div class="row g-3">
+                {% for receipt in receipts %}
+                <div class="col-md-6">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h5 class="card-title mb-1">{{ receipt.receipt_number }}</h5>
+                                <span class="badge bg-{% if receipt.status == 'paid' %}success{% elif receipt.status == 'cancelled' %}danger{% else %}primary{% endif %}">
+                                    {{ receipt.status.upper() }}
+                                </span>
+                            </div>
+                            <p class="card-text mb-2">
+                                {% if receipt.customer_name %}
+                                    {{ receipt.customer_name }}
+                                {% else %}
+                                    <em>No customer</em>
+                                {% endif %}
+                            </p>
+                            <p class="text-success fw-bold fs-4 mb-2">
+                                {% if receipt.total_amount is not none %}
+                                    LE {{ "%.2f"|format(receipt.total_amount) }}
+                                {% else %}
+                                    LE 0.00
+                                {% endif %}
+                            </p>
+                            <p class="card-text mb-0">
+                                {% if receipt.date %}
+                                    <small class="text-muted">{{ receipt.date.strftime('%b %d, %Y %H:%M') }}</small>
+                                {% else %}
+                                    <small class="text-muted">No date</small>
+                                {% endif %}
+                            </p>
+                        </div>
+                        <div class="card-footer bg-transparent">
+                            <a href="{{ url_for('view_receipt', receipt_id=receipt.id) }}" class="btn btn-primary btn-sm me-1">View</a>
+                            <a href="{{ url_for('print_receipt', receipt_id=receipt.id) }}" class="btn btn-outline-success btn-sm" target="_blank">Print</a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="alert alert-info">
+                <h4>No receipts yet</h4>
+                <p class="mb-0">Get started by creating a <a href="{{ url_for('categories') }}">receipt category</a>.</p>
+            </div>
+        {% endif %}
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card sticky-top" style="top: 20px;">
+            <div class="card-header">
+                <h5 class="mb-0">Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <a href="{{ url_for('categories') }}" class="btn btn-primary w-100 mb-2">📋 Manage Categories</a>
+                <a href="{{ url_for('all_receipts') }}" class="btn btn-outline-primary w-100 mb-2">📄 View All Receipts</a>
+                {% if categories %}
+                <div class="dropdown">
+                    <button class="btn btn-outline-secondary w-100 dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                        ➕ New Receipt
+                    </button>
+                    <ul class="dropdown-menu w-100">
+                        {% for category in categories %}
+                        <li><a class="dropdown-item" href="{{ url_for('new_receipt_form', category_id=category.id) }}">{{ category.name }}</a></li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

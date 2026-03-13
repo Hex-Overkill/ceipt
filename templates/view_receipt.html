@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <div>
+                    <h3>{{ receipt.receipt_number }}</h3>
+                    <small class="text-muted">{{ receipt.date.strftime('%Y-%m-%d %H:%M') }}</small>
+                </div>
+                {% if receipt.status is defined %}
+                <span class="badge bg-{% if receipt.status == 'paid' %}success{% elif receipt.status == 'cancelled' %}danger{% else %}primary{% endif %} fs-5">
+                    {{ receipt.status.upper() }}
+                </span>
+                {% endif %}
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    {% if receipt.customer_name is defined %}
+                    <div class="col-md-6">
+                        <p><strong>Customer:</strong> {{ receipt.customer_name }}</p>
+                    </div>
+                    {% endif %}
+                    {% if receipt.total_amount is defined %}
+                    <div class="col-md-6 text-end">
+                        <h4 class="text-success mb-0">Total: LE{{ "%.2f"|format(receipt.total_amount) }}</h4>
+                    </div>
+                    {% endif %}
+                </div>
+                
+                {% if fields_data %}
+                <hr>
+                <h6>Details:</h6>
+                <div class="row">
+                    {% for key, value in fields_data.items() %}
+                    <div class="col-md-6 mb-2">
+                        <small class="text-muted">{{ key }}:</small><br>
+                        <strong>{{ value }}</strong>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                
+                {% if receipt.attachment_filename is defined and receipt.attachment_filename %}
+                <hr>
+                <p>
+                    <a href="/static/uploads/{{ receipt.attachment_filename }}" target="_blank" class="btn btn-outline-primary">
+                        📎 View Attachment
+                    </a>
+                </p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+<div class="mt-3">
+    <a href="{{ url_for('print_receipt', receipt_id=receipt.id) }}" class="btn btn-success me-2" target="_blank">🖨️ Print Receipt</a>
+    <a href="{{ url_for('all_receipts') }}" class="btn btn-secondary">← Back to All Receipts</a>
+</div>
+{% endblock %}
